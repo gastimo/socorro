@@ -4,7 +4,7 @@
   "description": "Siervos de la Obra del Socorro (S.O.S)",
   "main": "./dist/index.js",
   "scripts": {
-    "build": "mkdir dist && cp src/*.js dist && cd dist && mkdir repertorios && cd .. && cp src/repertorios/* dist/repertorios"
+    "build": "node -e \"require('fs').cpSync('src', 'dist', {recursive: true})\""
   },
   "keywords": [
     "sos",
@@ -21,7 +21,7 @@
   "license": "UNLICENSED",
   "homepage": "https://github.com/gastimo/socorro#readme",
   "dependencies": {
-    "three": "^0.177.0",
-    "p5": "^2.0.3"
+    "p5": "^2.4.0",
+    "three": "^0.177.0"
   }
 }

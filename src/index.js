@@ -1,3 +1,4 @@
 import S from './sos.js';
 
-module.exports = S;
+export const O = S.O;
+export default S;

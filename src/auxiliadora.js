@@ -281,7 +281,7 @@ const Auxiliadora = (S, utilizaP5, reloj, contador) => {
          * tipo de dato de p5js utilizado para almacenar un color.
          */        
         esUnColor: (valor) => {
-            return valor && valor.hasOwnProperty("mode");
+            return valor?.mode !== undefined;
         },
 
         /**
