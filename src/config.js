@@ -103,8 +103,8 @@ const Config = (() => {
         ESC_GUARDAR_PROPORCION  : 'guardarProporciones',
         ESC_INTERPRETAR_GLSL    : 'interpretarGLSL',
 
-        // Nombres de los atributos de la entidad "Reparto" y "Repartidor"
-        // (un "Repartidor" es un caso particular de "Reparto" con cantidad=1 y con "influencia")
+        // Nombres de los atributos de la entidad "Reparto" y "Corifeo"
+        // (un "Corifeo" es un caso particular de "Reparto" con cantidad=1 y con "influencia")
         RPT_COREOGRAFIA         : 'coreografia', 
         RPT_CANTIDAD            : 'cantidad', 
         RPT_PUESTOS             : 'puestos',
@@ -129,9 +129,9 @@ const Config = (() => {
         ACT_MAX_DURACION        : 'duracionMaxima',
         ACT_MAX_RECORRIDO       : 'recorridoMaximo',
         
-        // Constantes del "Repartidor" y los "Influenciadores"
-        RPD_FACTOR_INFLUENCIA   : 1 / 161000, // Factor de reducción de la aceleración hacia o en contra del influenciador
-        RPD_INFLUENCIADOR       : 'influenciador',
+        // Constantes del "Corifeo" y los "Influenciadores"
+        COR_FACTOR_INFLUENCIA   : 1 / 161000, // Factor de reducción de la aceleración hacia o en contra del influenciador
+        COR_INFLUENCIADOR       : 'influenciador',
     };
     
     return _PARAM;
@@ -183,7 +183,7 @@ Config.Actor      = [Config.ACT_ORIGEN,
                      Config.ACT_MAX_DURACION,
                      Config.ACT_MAX_RECORRIDO];
 
-Config.Repartidor = [Config.RPT_COREOGRAFIA,
+Config.Corifeo    = [Config.RPT_COREOGRAFIA,
                      Config.RPT_INTENSIDAD,
                      Config.RPT_INFLUENCIA,
                      Config.RPT_DESVIO,

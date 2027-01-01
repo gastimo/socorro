@@ -269,7 +269,7 @@ function Actor(S, origen, velocidad, estilo) {
 
                         // Calcular la fuerza (atracción/repulsión) del "Actor" al punto de influencia
                         let _fuerza = S.O.S.Vector(_puntoInfluencia).restar(_ACT.posicion);
-                        _fuerza.multiplicar(influenciadores[j].influencia * CONFIG.RPD_FACTOR_INFLUENCIA);
+                        _fuerza.multiplicar(influenciadores[j].influencia * CONFIG.COR_FACTOR_INFLUENCIA);
                         _ACT.aceleracion.sumar(_fuerza);
                     }
                 }
@@ -288,7 +288,7 @@ function Actor(S, origen, velocidad, estilo) {
             // En caso de tratarse de un "Influenciador", es necesario calcular 
             // su "Punto de Influencia". Este vector no es más que la posición ya
             // calculada a la que se le aplica el desplazamiento y la rotación
-            // definida al nivel de su "Repartidor".
+            // definida al nivel de su "Corifeo".
             // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
             if (_ACT.influenciador) {
                 _ACT.puntoInfluencia = S.O.S.Vector(_ACT.posicion);
@@ -427,7 +427,7 @@ function Actor(S, origen, velocidad, estilo) {
         // INFLUENCIADOR -----------------------------------------------------------
         // Actualización del "Punto de Influencia" de un "Influenciador", es decir,
         // se ajusta su "posición" actual aplicando las rotaciones/desplazamientos
-        // del "Repartidor" al que el "Influenciador" pertenece
+        // del "Corifeo" que el "Influenciador" encarna
         // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
         if (signo > 0) {
             if (rotacion) {

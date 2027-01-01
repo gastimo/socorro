@@ -1,7 +1,7 @@
 /*
  * =============================================================================
  * 
- *                      M Ó D U L O    R E P A R T I D O R
+ *                         M Ó D U L O    C O R I F E O
  * 
  * =============================================================================
  */
@@ -10,12 +10,12 @@ import Reparto from './reparto';
 
 
 /**
- * Repartidor
- * Un "Repartidor" es un caso particular de "Reparto" con un único "Actor", es
+ * Corifeo
+ * Un "Corifeo" es un caso particular de "Reparto" con un único "Actor", es
  * decir es un objeto "Reparto" donde la cantidad de actores es igual a uno. 
  * A este "Actor" se lo denomina "Influenciador" ya que es capaz de alterar las
  * trayectorias de los restantes actores del "Reparto". Para conseguir este 
- * objetivo, el "Repartidor" incorpora el argumento "influencia" que indica la
+ * objetivo, el "Corifeo" incorpora el argumento "influencia" que indica la
  * fuerza de atracción o repulsión ejercida por el "Influenciador":
  * 
  * - INFLUENCIA > 0: es la magnitud de la fuerza con la que atrae a los otros "Actores".
@@ -23,38 +23,38 @@ import Reparto from './reparto';
  *  
  * Por otro lado, al haber un único "Actor" ("Influenciador"), el valor del 
  * argumento "intervalo" del "Reparto" no es utilizado en absoluto, ya que el
- * "Influenciador" es creado la primera vez que el "Repartidor" es actualizado.
+ * "Influenciador" es creado la primera vez que el "Corifeo" es actualizado.
  */
-function Repartidor(S, coreografia, intensidad, influencia, desvío, separacion) {
-    const _RPD = Reparto(S, coreografia, 
+function Corifeo(S, coreografia, intensidad, influencia, desvío, separacion) {
+    const _COR = Reparto(S, coreografia, 
                             1,            // cantidad   => 1 único actor ("influeciador") 
                             1,            // puestos    => 1 única posición de salida para el "influenciador"
                             intensidad,   // intensidad => Valor escalar que representa la magnitud de la velocidad
                             0,            // intervalo  => Como cantidad=1, no se requiere intervalo
                             desvío,       // desvío     => Ángulo de desvío en la dirección preestablecida por la coreo
                             separacion);  // separación => Distancia que separa al puesto de partida de la posición origen
-    const _DES = S.O.S.desglose(_RPD);
+    const _DES = S.O.S.desglose(_COR);
 
-    // Definición inicial de la "influencia" del "Repartidor"
+    // Definición inicial de la "influencia" del "Corifeo"
     // (este valor es recalculado en cada iteración del ciclo)
     let _definicion = {};
     _definicion[CONFIG.RPT_INFLUENCIA] = influencia;
-    _RPD.def(_definicion);
+    _COR.def(_definicion);
 
     // Se marca al "Reparto" como la entidad generadora del "Influenciador"
-    _RPD[CONFIG.RPD_INFLUENCIADOR] = true;
+    _COR[CONFIG.COR_INFLUENCIADOR] = true;
     
     /**
      * exportar
      * Redefinición del método "exportar" del "Desglose". Omite los atributos cuyo
-     * valor es fijo en todo "Repartidor" ("cantidad", "puestos" e "intervalo").
-     * De esta forma, al importar la definición, se la reconoce como "Repartidor".
+     * valor es fijo en todo "Corifeo" ("cantidad", "puestos" e "intervalo").
+     * De esta forma, al importar la definición, se la reconoce como "Corifeo".
      */
-    _RPD.exportar = (indentacion = "") => {
+    _COR.exportar = (indentacion = "") => {
         return _DES.exportar(indentacion, [CONFIG.RPT_CANTIDAD, CONFIG.RPT_PUESTOS, CONFIG.RPT_INTERVALO]);
     };
     
-    return _RPD;
+    return _COR;
 }
 
-export default Repartidor;
+export default Corifeo;

@@ -34,7 +34,7 @@ import CONFIG from './config';
  *                   entradas y salidas de cuadro y, también, puede coreografiar a otros
  *                   "Repartos" (subrepartos) dentro de éste.
  * 
- * (*) Existe una cuarta entidad importante que es el "Repartidor". Éste no es más que un 
+ * (*) Existe una cuarta entidad importante que es el "Corifeo". Éste no es más que un 
  * caso particular de "Reparto" conformado por un único "Actor", denominado "Influenciador",
  * y que tiene injerencia en las trayectorias de los restantes "Actores" del "Reparto".
  * 
@@ -377,7 +377,7 @@ function Desglose(S, nombreDesglose) {
             if (atrValor !== null && atrValor !== undefined && typeof atrValor === 'object' && !Array.isArray(atrValor)) {
                 
               // Se verifica si el valor se corresponde a la DEFINICIÓN DESGLOSADA de algún "Entidad del Socorro", 
-              // es decir, "Estilo", "Actor", "Reparto", "Repartidor", "Variable", "Variador", "Vector" o "VectorVar".
+              // es decir, "Estilo", "Actor", "Reparto", "Corifeo", "Variable", "Variador", "Vector" o "VectorVar".
               let _entidadSocorrista = S.O.S.entidad(atrValor);
               if (_entidadSocorrista !== undefined) {
                   let _entidad = _entidadSocorrista().def(atrValor); // Se crea la "Entidad del Socorro" y se define su "Desglose"

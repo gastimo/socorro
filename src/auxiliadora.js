@@ -12,7 +12,7 @@ import VectorInterno from './vector';
 import EstiloInterno from './estilo';
 import ActorInterno from './actor';
 import RepartoInterno from './reparto';
-import RepartidorInterno from './repartidor';
+import CorifeoInterno from './corifeo';
 import TransicionadorInterno from './transicionador';
 
 
@@ -233,15 +233,15 @@ const Auxiliadora = (S, utilizaP5, reloj, contador) => {
                   return S.O.S.Actor;
               }
               // --------------------------------------
-              // Se verifica si es un "REPARTIDOR"
+              // Se verifica si es un "CORIFEO"
               // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
-              else if (_cumplimentaDef(objeto, CONFIG.Repartidor)) {
-                  return S.O.S.Repartidor;
+              else if (_cumplimentaDef(objeto, CONFIG.Corifeo)) {
+                  return S.O.S.Corifeo;
               }                
               // --------------------------------------
               // Se verifica si es un "REPARTO"
               // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
-              else if (_cumplimentaDef(objeto, CONFIG.Reparto, CONFIG.Reparto, CONFIG.Actor, CONFIG.Repartidor)) {
+              else if (_cumplimentaDef(objeto, CONFIG.Reparto, CONFIG.Reparto, CONFIG.Actor, CONFIG.Corifeo)) {
                   return S.O.S.Reparto;
               }
           }
@@ -348,10 +348,10 @@ const Auxiliadora = (S, utilizaP5, reloj, contador) => {
         },
         
         /**
-         * esUnRepartidor
-         * Función para indicar si el objeto recibido como argumento es un "Repartidor".
+         * esUnCorifeo
+         * Función para indicar si el objeto recibido como argumento es un "Corifeo".
          */
-        esUnRepartidor: (objeto) => {
+        esUnCorifeo: (objeto) => {
           let _aux = objeto ? objeto?.nombre : undefined;
           return _aux !== undefined && _aux === CONFIG.SOS_REPARTO && objeto?.influenciador;
         },
@@ -366,7 +366,7 @@ const Auxiliadora = (S, utilizaP5, reloj, contador) => {
             return _aux !== undefined && 
                   (_aux == CONFIG.SOS_DESGLOSE || _aux == CONFIG.SOS_VARIABLE || _aux == CONFIG.SOS_VARIADOR   ||
                    _aux == CONFIG.SOS_ESTILO   || _aux == CONFIG.SOS_VECTOR   || _aux == CONFIG.SOS_VECTORVAR  ||
-                   _aux == CONFIG.SOS_ACTOR    || _aux == CONFIG.SOS_REPARTO  || _aux == CONFIG.SOS_REPARTIDOR || 
+                   _aux == CONFIG.SOS_ACTOR    || _aux == CONFIG.SOS_REPARTO  || _aux == CONFIG.SOS_CORIFEO || 
                    _aux == CONFIG.SOS_ESCENA);
         },
 
@@ -400,8 +400,8 @@ const Auxiliadora = (S, utilizaP5, reloj, contador) => {
             return ActorInterno(S, origen, velocidad, estilo);  
         },
           
-        Repartidor: (coreografia, intensidad, influencia, desvío, separacion) => {
-            return RepartidorInterno(S, coreografia, intensidad, influencia, desvío, separacion);
+        Corifeo: (coreografia, intensidad, influencia, desvío, separacion) => {
+            return CorifeoInterno(S, coreografia, intensidad, influencia, desvío, separacion);
         },
 
         Reparto: (coreografia, cantidad, puestos, intensidad, intervalo, desvío, separacion) => {

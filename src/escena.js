@@ -185,7 +185,7 @@ function Escena(S) {
                 repartos[i].actualizar();
                 
                 // Procesar a los "influenciadores" presentes dentro del "Reparto"
-                if (S.O.S.esUnRepartidor(repartos[i])) {
+                if (S.O.S.esUnCorifeo(repartos[i])) {
                     if (_REG.actores.hasOwnProperty(repartos[i].identificador)) {
                         let _influenciadores = _REG.actores[repartos[i].identificador];
                         if (!_REG.influenciadores.hasOwnProperty(identificador)) {
