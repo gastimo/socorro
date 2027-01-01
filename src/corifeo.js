@@ -13,7 +13,9 @@ import Reparto from './reparto';
  * Corifeo
  * Un "Corifeo" es un caso particular de "Reparto" con un único "Actor", es
  * decir es un objeto "Reparto" donde la cantidad de actores es igual a uno. 
- * A este "Actor" se lo denomina "Influenciador" ya que es capaz de alterar las
+ * En la tragedia griega, el "Corifeo" es quien encabeza el coro y lo guía.
+ * Dentro de este paquete, el "Corifeo" es encarnado por su único "Actor" a
+ * quien se lo denomina "Influenciador", ya que es capaz de alterar las
  * trayectorias de los restantes actores del "Reparto". Para conseguir este 
  * objetivo, el "Corifeo" incorpora el argumento "influencia" que indica la
  * fuerza de atracción o repulsión ejercida por el "Influenciador":
@@ -41,7 +43,7 @@ function Corifeo(S, coreografia, intensidad, influencia, desvío, separacion) {
     _definicion[CONFIG.RPT_INFLUENCIA] = influencia;
     _COR.def(_definicion);
 
-    // Se marca al "Reparto" como la entidad generadora del "Influenciador"
+    // Se marca al "Reparto" (ahora "Corifeo") como la entidad generadora del "Influenciador"
     _COR[CONFIG.COR_INFLUENCIADOR] = true;
     
     /**
