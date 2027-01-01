@@ -270,9 +270,16 @@ function Desglose(S, nombreDesglose) {
      * exportar
      * Devuelve una cadena de caracteres con el "Desglose"
      * convertido a texto (en formato JSON).
+     * El argumento "omitidos" es opcional y permite indicar los nombres
+     * de aquellos atributos que no deben ser incluidos en la exportación.
      */
-    _DES.exportar = (indentacion = "") => {
-      return _EXPORT$convertirATexto(_VAL, indentacion);
+    _DES.exportar = (indentacion = "", omitidos = []) => {
+      const _definicion = {};
+      for (const [atrNombre, atrValor] of Object.entries(_VAL)) {
+        if (!omitidos.includes(atrNombre))
+          _definicion[atrNombre] = atrValor;
+      }
+      return _EXPORT$convertirATexto(_definicion, indentacion);
     };
     
     /**

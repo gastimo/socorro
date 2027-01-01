@@ -33,6 +33,7 @@ function Repartidor(S, coreografia, intensidad, influencia, desvío, separacion)
                             0,            // intervalo  => Como cantidad=1, no se requiere intervalo
                             desvío,       // desvío     => Ángulo de desvío en la dirección preestablecida por la coreo
                             separacion);  // separación => Distancia que separa al puesto de partida de la posición origen
+    const _DES = S.O.S.desglose(_RPD);
 
     // Definición inicial de la "influencia" del "Repartidor"
     // (este valor es recalculado en cada iteración del ciclo)
@@ -42,6 +43,16 @@ function Repartidor(S, coreografia, intensidad, influencia, desvío, separacion)
 
     // Se marca al "Reparto" como la entidad generadora del "Influenciador"
     _RPD[CONFIG.RPD_INFLUENCIADOR] = true;
+    
+    /**
+     * exportar
+     * Redefinición del método "exportar" del "Desglose". Omite los atributos cuyo
+     * valor es fijo en todo "Repartidor" ("cantidad", "puestos" e "intervalo").
+     * De esta forma, al importar la definición, se la reconoce como "Repartidor".
+     */
+    _RPD.exportar = (indentacion = "") => {
+        return _DES.exportar(indentacion, [CONFIG.RPT_CANTIDAD, CONFIG.RPT_PUESTOS, CONFIG.RPT_INTERVALO]);
+    };
     
     return _RPD;
 }
