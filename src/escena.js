@@ -629,6 +629,22 @@ function Escena(S) {
         _contenedor.actualizar();
         _ESC.dimensionar(_contenedor.geometria.ancho, _contenedor.geometria.alto);
     };
+    
+    /**
+     * desmontar
+     * Libera los recursos gráficos que el navegador reservó al emplazar la
+     * "Escena". Cada lienzo ocupa un contexto WebGL y los navegadores admiten
+     * una cantidad limitada, por eso es necesario descartarlo explícitamente.
+     */
+    _ESC.desmontar = () => {
+        if (rendererTHREE) {
+            rendererTHREE.dispose();
+            rendererTHREE.forceContextLoss();
+        }
+        if (rendererP5) {
+            rendererP5.drawingContext.getExtension('WEBGL_lose_context')?.loseContext();
+        }
+    };
             
     /**
      * iniciarGLSL

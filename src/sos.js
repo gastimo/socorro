@@ -15,8 +15,8 @@ import p5 from 'p5';
 /**
  * La Obra del Socorro
  * Entidad privada, invisible para el contexto público,
- * responsable de ejecutar y controlarlo "todo".
- * La "Obra" es un "singleton", ente único a cargo de todo
+ * responsable de ejecutar y controlarlo todo.
+ * La "Obra" es un singleton, ente único a cargo de todo
  * el cuerpo de socorristas, de todas las escenas que puedan
  * llegar a crearse y, también, de la orquestación general 
  * del "Ciclo Eterno" de la representación.
@@ -42,6 +42,21 @@ const Obra = (() => {
         requestAnimationFrame(_cicloEterno);
         for (let i = 0; i < _orquestadores.length; i++) {
             _orquestadores[i].orquestar();
+        }
+        _depurarEscenas();
+    }
+    
+    /**
+     * _depurarEscenas
+     * Desmonta las escenas que hayan sido finalizadas y da de baja a sus
+     * orquestadores. Se realiza al concluir cada iteración del ciclo para
+     * no interrumpir ningún acto que aún se esté ejecutando.
+     */
+    function _depurarEscenas() {
+        for (let i = _orquestadores.length - 1; i >= 0; i--) {
+            if (_orquestadores[i].finalizado() && _orquestadores[i].desmontar()) {
+                _orquestadores.splice(i, 1);
+            }
         }
     }
     
@@ -222,7 +237,11 @@ const Siervo = () => {
             function alRepresentar(funcionRepresentacion) {
                 _escenificadorRepresentacion = funcionRepresentacion;
             }
-            return {alCargar, alComenzar, alRepresentar};
+            function finalizar() {
+                _orquestador.finalizar();
+                delete _escenas[_indice];
+            }
+            return {alCargar, alComenzar, alRepresentar, finalizar};
         })();
         
         
@@ -242,6 +261,8 @@ const Siervo = () => {
             // este momento. El "canvas" aún no es creado.
             // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
             FUNCION[CONFIG.ACTO_PREPARACION] = () => {
+                if (_orquestador.finalizado())
+                    return;
                 _escenas[_indice] = Escena(_orquestador.socorrista());
                 _escenas[_indice].defInterpretarGLSL(!usarP5);
                 _orquestador.vincular(_escenas[_indice]);
@@ -256,6 +277,8 @@ const Siervo = () => {
             // El "canvas" es creado e inicializado en este momento.
             // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
             FUNCION[CONFIG.ACTO_INICIACION] = () => {
+                if (_orquestador.finalizado())
+                    return;
                 if (_orquestador.semaforoACTO$2()) { 
                     if (_archivoJSONImportado) {
                         _orquestador.socorrista().O.S.def(JSON.parse(_archivoJSONImportado.contenido()));
@@ -265,6 +288,8 @@ const Siervo = () => {
                     _escenas[_indice].emplazar(_contenedor);   // Creación del "canvas" para la escena
                     const _ACTO2 = _escenificadorComienzo ? _escenificadorComienzo(_orquestador.socorrista()) : 
                                                             _escenas[_indice][CONFIG.ACTO_INICIACION]();
+                    if (_orquestador.finalizado())  // La escena pudo ser finalizada durante el propio acto
+                        return;
                     _orquestador.posACTO$2();
                     _orquestador.aplazarACTO$3(false);
                 }
@@ -284,6 +309,8 @@ const Siervo = () => {
             // varias veces por segundo en un bucle infinito.
             // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
             FUNCION[CONFIG.ACTO_EJECUCION] = () => {
+                if (_orquestador.finalizado())
+                    return;
                 if (_orquestador.semaforoACTO$3()) {                    
                     _orquestador.preACTO$3();
                     const _ACTO3 = _escenificadorRepresentacion ? _escenificadorRepresentacion(_orquestador.socorrista()) : 

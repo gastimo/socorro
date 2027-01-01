@@ -100,6 +100,19 @@ escenificador.alRepresentar((S) => {
 
 Las funciones o actos de la escena que define el objeto “Escenificador” reciben un único argumento (llamado “S”). A través de este objeto JavaScript, se pone a disposición de la “Escena” un siervo designado por la “Obra” como su socorrista exclusivo para atenderla (el objeto `S.O.S`). Mediante este objeto de auxilio es posible acceder a las funciones del paquete para configurar y crear la gráfica de la “Escena”.
 
+### Finalización de una Escena
+
+Para quitar una “Escena” que ya fue creada se debe invocar al método `finalizar` del “Escenificador”.
+
+```javascript
+const escenificador = S.O.S.crearEscena(contenedor);
+// ...
+escenificador.finalizar();
+```
+
+El *canvas* se retira de la página de inmediato, ningún acto de la “Escena” vuelve a ejecutarse y se liberan los recursos gráficos que utilizaba. Las demás escenas de la “Obra” continúan normalmente. El método puede invocarse en cualquier momento, incluso mientras la “Escena” se está cargando o desde sus propios actos. Una “Escena” finalizada no se puede reanudar, pero es posible crear otra en el mismo contenedor.
+
+
 # Los Socorristas
 
 Los socorristas son objetos “Siervos de la Obra” que contienen las funciones de auxilio para el armado y la reproducción de las “Escenas”. Al importar en el código JavaScript del paquete “socorro”, se habilita automáticamente el primer socorrista, también llamado “Siervo Originario de la Obra” (`S.O.S`), con el cual es posible crear “Escenas”. 

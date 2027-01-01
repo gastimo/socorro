@@ -51,6 +51,7 @@ function Orquestador(sos, contenedor) {
     let   _actoIniciacionIniciado = false;
     let   _actoEjecucionIniciado = false;
     let   _acto$3Diferido = false;
+    let   _finalizado = false;
     
     // Valores de los "uniforms" estándares
     let   _valorUniformTiempo;
@@ -340,6 +341,50 @@ function Orquestador(sos, contenedor) {
     
 // -----------------------------------------------------------------
 //
+//  FINALIZACIÓN DE LA ESCENA
+//  La finalización ocurre en dos pasos: primero se retira el lienzo
+//  de la página y, luego, al concluir la iteración en curso del ciclo
+//  de la "Obra", se desmonta la "Escena" y se liberan sus recursos.
+//
+// vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
+
+    /**
+     * finalizar
+     * Marca a la "Escena" como finalizada, para que no se ejecute ningún
+     * otro acto, y retira su lienzo de la página.
+     */
+    function finalizar() {
+        _finalizado = true;
+        _contenedor.retirar();
+    }
+
+    /**
+     * finalizado
+     * Indica si la "Escena" fue finalizada.
+     */
+    function finalizado() {
+        return _finalizado;
+    }
+
+    /**
+     * desmontar
+     * Libera los recursos de la "Escena" y detiene la instancia de p5js. 
+     * Retorna "false" si aún no es posible hacerlo: p5js sólo puede ser
+     * detenido una vez que haya dado inicio a su propio ciclo.
+     */
+    function desmontar() {
+        if (_utilizaP5 && !S.O.S.P5.frameCount)
+            return false;
+        if (_escena)
+            _escena.desmontar();
+        if (_utilizaP5)
+            S.O.S.P5.remove();
+        return true;
+    }
+    
+
+// -----------------------------------------------------------------
+//
 //  FUNCIONES "SEMÁFORO" Y DE "APLAZAMIENTO"
 //  Dan "luz verde" para el inicio del siguiente "Acto" una vez
 //  concluidas todas las acciones del acto anterior. Son invocadas
@@ -533,6 +578,9 @@ function Orquestador(sos, contenedor) {
             asociar,
             funcionActuaria, 
             orquestar,
+            finalizar,
+            finalizado,
+            desmontar,
             aplazarACTO$3,
             semaforoACTO$2,
             semaforoACTO$3,

@@ -148,6 +148,20 @@ function Contenedor(elementoDOM, guardarProporciones = false, ancho = 0, alto = 
             _lienzo.onmousemove = accion;
         }
     }    
+    
+    /**
+     * retirar
+     * Quita el lienzo ("canvas") de la página y deja de seguir el movimiento 
+     * del mouse. El elemento HTML contenedor no se modifica, por lo que puede
+     * ser utilizado para alojar una nueva escena.
+     */
+    function retirar() {
+        if (_lienzo) {
+            _lienzo.onmousemove = null;
+            _lienzo.remove();
+            _lienzo = undefined;
+        }
+    }
 
     
 // --------------------------------------------------------------------------------------------------
@@ -234,7 +248,8 @@ function Contenedor(elementoDOM, guardarProporciones = false, ancho = 0, alto = 
             lienzo,
             actualizar,
             ajustar,
-            seguimientoMouse
+            seguimientoMouse,
+            retirar
            };
 }
 
