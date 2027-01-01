@@ -61,16 +61,11 @@ const Evaluador = (S) => {
 // El modulador es un coeficiente que permite acelerar o enlentecer los valores calculados. 
 _EVAL[CICLO] = {};
 _EVAL[CICLO].mod = 1800; 
-_EVAL[CICLO].met = (S) => { if (!S.O.S.VAR.hasOwnProperty('aux'))
-                                         S.O.S.VAR.aux = S.O.S.aleatorio(16000, 200000);
-                                       return Math.sin((S.O.S.tiempo() + S.O.S.VAR.aux) / S.O.S.VAR.mod) / 2 + 0.5;
-                                     };
+_EVAL[CICLO].met = (S) => {return Math.sin(_TIEMPO$avanzar(S)) / 2 + 0.5;};
+
 _EVAL[CONTRACICLO] = {};
 _EVAL[CONTRACICLO].mod = 1800; 
-_EVAL[CONTRACICLO].met = (S) => { if (!S.O.S.VAR.hasOwnProperty('aux'))
-                                               S.O.S.VAR.aux = S.O.S.aleatorio(16000, 200000);
-                                             return Math.cos((S.O.S.tiempo() + S.O.S.VAR.aux) / S.O.S.VAR.mod) / 2 + 0.5;
-                                           };
+_EVAL[CONTRACICLO].met = (S) => {return Math.cos(_TIEMPO$avanzar(S)) / 2 + 0.5;};
 
 // -----------------------------------------------
 //  MÉTODOS DE EVALUACIÓN: "LAPSO"
@@ -80,10 +75,7 @@ _EVAL[CONTRACICLO].met = (S) => { if (!S.O.S.VAR.hasOwnProperty('aux'))
 // El modulador es un coeficiente que permite acelerar o enlentecer los valores calculados (el "módulo"). 
 _EVAL[LAPSO] = {};
 _EVAL[LAPSO].mod = 777; 
-_EVAL[LAPSO].met = (S) => { if (!S.O.S.VAR.hasOwnProperty('aux'))
-                                         S.O.S.VAR.aux = S.O.S.aleatorio(16000, 200000);
-                                       return ((S.O.S.tiempo() + S.O.S.VAR.aux) % S.O.S.VAR.mod) / S.O.S.VAR.mod;
-                                     };
+_EVAL[LAPSO].met = (S) => {return _TIEMPO$avanzar(S) % 1;};  // Parte decimal del avance: descarta las vueltas completas
 
 
 // -----------------------------------------------
@@ -109,7 +101,7 @@ _EVAL[AZAR].met = (S) => {if (!S.O.S.VAR.hasOwnProperty('aux') || S.O.S.VAR.aux 
 // coeficiente para incrementar la intensidad o velocidad del desplazamiento en la generación.
 _EVAL[RUIDO] = {};
 _EVAL[RUIDO].mod = 0.016; 
-_EVAL[RUIDO].met = (S) => {return S.O.S.VAR.perlin();};
+_EVAL[RUIDO].met = (S) => {return S.O.S.VAR.perlin(S.O.S.VAR.mod);};
 
 
 // -----------------------------------------------
@@ -132,6 +124,57 @@ _EVAL[DISTANCIA].met = (S) => {return S.O.S.ACTOR.distancia * S.O.S.VAR.mod;};
 _EVAL[RECORRIDO] = {};
 _EVAL[RECORRIDO].mod = 1;
 _EVAL[RECORRIDO].met = (S) => {return S.O.S.ACTOR.recorrido * S.O.S.VAR.mod;};
+
+
+// -------------------------------------------------------------------------------------
+//
+//   F U N C I O N E S     P R I V A D A S
+//
+// vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
+
+    /**
+     * _TIEMPO$avanzar
+     * Función privada compartida por los métodos "ciclo", "contraciclo" y "lapso".
+     * Retorna el "avance", es decir, el punto del ciclo en el que se encuentran:
+     * 
+     *   avance = (tiempo + aux) / mod
+     * 
+     * El desfasaje ("aux") es un número al azar, para que no todos los "Actores" 
+     * arranquen desde el mismo punto. 
+     * 
+     * AJUSTE DEL DESFASAJE
+     * Si el "modulador" ("mod") cambió desde la última evaluación ("modPrevio"), el
+     * avance cambiaría de golpe y el valor de la "Variable" daría un salto. Para 
+     * evitarlo, se busca un nuevo desfasaje que mantenga el mismo avance. De esta
+     * forma, el ciclo continúa desde donde estaba, pero a la nueva velocidad:
+     * 
+     *   (tiempo + auxNuevo) / mod = (tiempo + aux) / modPrevio
+     * 
+     * Despejando "auxNuevo" se obtiene:
+     * 
+     *   auxNuevo = avance * mod - tiempo
+     * 
+     * EJEMPLO: tiempo = 10000, aux = 20000 y "mod" pasa de 1000 a 2000.
+     *  - Antes del cambio  : avance = 30000 / 1000 = 30 (el "ciclo" vale 0,006).
+     *  - Sin ajustar "aux" : avance = 30000 / 2000 = 15 (el "ciclo" salta a 0,825).
+     *  - Ajustando "aux"   : auxNuevo = 30 * 2000 - 10000 = 50000. Entonces, el
+     *                        avance = 60000 / 2000 = 30, igual que antes del cambio.
+     */
+    function _TIEMPO$avanzar(S) {
+        const _ctx = S.O.S.VAR;
+        const _tiempo = S.O.S.tiempo();
+        if (!_ctx.hasOwnProperty('aux')) {
+            _ctx.aux = S.O.S.aleatorio(16000, 200000);
+        }
+        if (_ctx.mod && _ctx.modPrevio !== _ctx.mod) {  // Un "modulador" en cero no se tiene en cuenta
+            if (_ctx.modPrevio) {
+                let _avance = (_tiempo + _ctx.aux) / _ctx.modPrevio;  // Punto del ciclo en el que se encuentra
+                _ctx.aux = _avance * _ctx.mod - _tiempo;              // Desfasaje que mantiene ese mismo punto con el nuevo "modulador"
+            }
+            _ctx.modPrevio = _ctx.mod;
+        }
+        return (_tiempo + _ctx.aux) / _ctx.mod;
+    }
 
 
     return _EVAL;

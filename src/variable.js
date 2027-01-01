@@ -27,11 +27,11 @@ import Desglose from './desglose';
  *  3. AZAR   : Mapea un rango de valores al azar (0..1) con un rango de valores admitidos.
  *  4. ACTOR  : Mapea el valor de un atributo del "Actor" con un rango de valores admitidos.
  * 
- * Para consultar los "Métodos de Evaluación" (según categogría) ver el módulo "EValuador".
+ * Para consultar los "Métodos de Evaluación" (según categoría) ver el módulo "Evaluador".
  * Independientemente del método de cálculo configurado, también se le puede aplicar
  * ruido aleatorio adicional (perlin) al valor resultante calculado de la "Variable". 
  * 
- * Por último, vale aclarar que una "Variable" es también hace uso del "Desglose", por 
+ * Por último, vale aclarar que una "Variable" también hace uso del "Desglose", por 
  * lo tanto, hereda todas las funciones de éste y además de incorporar nuevas:
  *  - def()   - Definición de atributos y valores. Función heredada de "Desglose".
  *  - map()   - Configuración del "Método de Evaluación" para realizar el mapeo dinámico.
@@ -39,23 +39,47 @@ import Desglose from './desglose';
  *  - ruido() - Define el ruido aleatorio a incorporar al resultado final de la evaluación.
  *  - val()   - Obtención del valor. Redefine la función heredada de "Desglose" para hacer el mapeo.
  * 
+ * CONTEXTOS DE EJECUCIÓN
+ * Una misma "Variable" puede ser evaluada para muchos "Actores" (por ejemplo, cuando éstos
+ * heredan el "Estilo" de su "Reparto"). Para que cada uno tenga su propio recorrido, la
+ * "Calculadora" de la "Variable" crea un contexto por cada "Actor", la primera vez que se la
+ * evalúa para él, y lo conserva para las siguientes. Si no hay un "Actor" en curso, se usa un
+ * único contexto, asociado a la propia "Variable". El contexto guarda el "modulador" ("mod"),
+ * los generadores de ruido ("perlin") y los datos que cada "Método de Evaluación" necesita
+ * recordar entre una invocación y otra (son de uso interno de cada método).
+ * 
+ * Los "Métodos de Evaluación" no conocen a la "Variable" para la que trabajan ni la reciben como
+ * argumento. Hacen sus cálculos a partir de la información disponible en los contextos de ejecución del
+ * "Siervo". Los métodos acceden a estos datos a través de dos atributos que son inyectados
+ * (y mantenidos al día) en tiempo de ejecución en la propia definición del objeto S.O.S:
+ *  - S.O.S.VAR   : El contexto en curso. Lo asigna la "Calculadora" (función "calc") justo antes
+ *                  de ejecutar el "Método de Evaluación". En el caso de los "Vectores", lo hace 
+ *                  una vez por cada coordenada <x, y, z>. No se elimina, sólo se reemplaza.
+ *  - S.O.S.ACTOR : El "Actor" en curso. Lo asigna el propio "Actor" al comenzar su función
+ *                  "actualizar" y lo elimina al terminar (una vez por cada iteración del ciclo).
+ *                  Es el "Actor" mismo y no una copia, pero los métodos sólo leen sus atributos
+ *                  públicos ("orden", "puesto", "distancia" y "recorrido"), nunca los modifican.
+ * 
  */
 function Variable(S, ...parametros) {
     const _DES = Desglose(S, CONFIG.SOS_VARIABLE);
     const _VAR = _DES.extender();
     
     let _calculadora = null;
+    let _calculadoraVigente = false;  // Indica si la "Calculadora" refleja la definición actual
     _VAR$inicializar();
 
     
     /**
      * def
      * Esta función es la misma que la del "Desglose" del cual la "Variable"
-     * extiende. Se redefine simplemente para retornar, al final, el objeto 
-     * "Variable" actual para permitir definiciones encadenadas.
+     * extiende. Se redefine para retornar, al final, el objeto "Variable" 
+     * actual (que permite definiciones encadenadas) y para que los cambios
+     * tengan efecto aún cuando la "Variable" ya haya sido evaluada.
      */
     _VAR.def = (atributos) => {
         _DES.def(atributos);
+        _calculadoraVigente = false;
         return _VAR;
     };
     
@@ -232,10 +256,12 @@ function Variable(S, ...parametros) {
         let _metodo = _DES.val('metodo');
 
         // 1. CREACIÓN DE LA "CALCULADORA" (OBJETO AUXILIAR)
-        // La primera vez que es invocado este método, se crea su "Calculadora"
+        // La primera vez que es invocado este método, se crea su "Calculadora". Luego, sólo
+        // se la vuelve a configurar si la definición de la "Variable" cambió. En ese caso, se
+        // conserva el mismo objeto para no perder los contextos de ejecución de cada "Actor".
         // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
-        if (!_calculadora) {
-            _calculadora = _Calculadora(S);
+        if (!_calculadora || !_calculadoraVigente) {
+            _calculadora = _calculadora ?? _Calculadora(S);
             let _valorVar   = _DES.val('valor');
             let _valorDesde = _DES.val('valorDesde');
             let _valorHasta = _DES.val('valorHasta');
@@ -248,22 +274,27 @@ function Variable(S, ...parametros) {
             else { 
                 _calculadora.desde(_metodo, _DES.val('origenDesde'), _DES.val('origenHasta')).hasta(_valorVar);
             }
+            _calculadoraVigente = true;
         }
 
         // 2. PREPARACIÓN DEL CONTEXTO DE EJECUCIÓN Y CÁLCULO DINÁMICO DE LA VARIABLE
         // Se pone a disposición el contexto de ejecución y se realiza el cálculo del valor dinámico.
         // Si bien el objeto auxiliar "Calculadora" es único para la "Variable", sus contextos de
-        // ejecución son múltiples. La "Calculadora" crea un contexto diferente por cada 
+        // ejecución son múltiples. La "Calculadora" crea un contexto diferente por cada clave única,
+        // por ejemplo, se crea un contexto diferente por cada identificador de "Actor". En otras 
+        // palabras, los actores de un "Reparto" pueden compartir la misma "Variable" (y, por lo tanto,
+        // también su "Calculadora") pero el contexto de ejecución será diferente por cada "Actor".
         // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
         let _claveContexto = S.O.S.hasOwnProperty('ACTOR') ? S.O.S.ACTOR.identificador : _DES.identificador;
-        _contextoEjecucion = _calculadora.contexto(_claveContexto, _DES.val('modulador') ?? S.O.S.EVAL[_metodo]?.mod, _DES.val('ruidoVelocidad'));
+        let _ruidoVelocidad = _DES.val('ruidoVelocidad');
+        _contextoEjecucion = _calculadora.contexto(_claveContexto, _DES.val('modulador') ?? S.O.S.EVAL[_metodo]?.mod, _ruidoVelocidad);
         let _v = _calculadora.calc(_contextoEjecucion);
         
         // 3. ADICIÓN DEL RUIDO
         // En caso de haber definido un ruido, se adiciona éste al valor resultante
         // tanto para números simples como para vectores
         // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
-        let _ruido = _contextoEjecucion.ruido?.();
+        let _ruido = _ruidoVelocidad ? _contextoEjecucion.ruido(_ruidoVelocidad) : 0;
         if (!S.O.S.esUnColor(_v) && _ruido) {
             if (S.O.S.esUnVector(_v))
                 _v.sumar(_ruido * _DES.val('ruidoEscala') ?? 1);
@@ -377,6 +408,9 @@ function _Calculadora(S) {
      *         {pos: 1.0,  val: <valn>})     - "val" : valor límite superior del rango (numérico o "Vector").
      */
      _VAL.hasta = (...valores) => {
+        _VAL.valorSimple = null;
+        _VAL.valoresEnRangos = [];
+        _VAL.esVector = false;
         if (valores.length == 1) {
           _VAL.valorSimple = valores[0];
         }
@@ -438,9 +472,12 @@ function _Calculadora(S) {
      * Retorna un objeto que almacena las variables dinámicas del contexto
      * de ejecución para la clave recibida como argumento. La función crea
      * y almacena internamente un contexto por cada clave diferente.
+     * El contexto se conserva aunque cambien los valores de la "Variable".
+     * Sólo se lo vuelve a crear si cambia el "Método de Evaluación" o si
+     * se pasa de valores numéricos a vectores (o viceversa).
      */
     _VAL.contexto = (clave, modulador, ruidoVelocidad) => {
-        if (!_contexto.hasOwnProperty(clave)) {
+        if (_contexto[clave]?.metodo !== _VAL.funcionDinamica || _contexto[clave]?.esVector !== _VAL.esVector) {
             let _contextoEjecucion = {};
 
             // CONTEXTO DE EJECUCION (RUNTIME)
@@ -448,9 +485,8 @@ function _Calculadora(S) {
             // ejecución. Se crea un contexto diferente (un "scope") por cada combinación
             // de "Variable" y objeto para el que su atributo está siendo evaluado.
             // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
-            if (ruidoVelocidad) {  // Generador de ruido "perlin" interno de la variable
-                _contextoEjecucion.ruido = S.O.S.ruido(0.0, 1.0, ruidoVelocidad);
-            }
+            _contextoEjecucion.metodo   = _VAL.funcionDinamica;
+            _contextoEjecucion.esVector = _VAL.esVector;
             
             // CONTEXTO PÚBLICO
             // Armado del contexto con las variables públicas que pueden ser accedidas
@@ -459,6 +495,7 @@ function _Calculadora(S) {
             let _pub = {};
             _pub.clave = clave;
             _pub.mod = modulador;
+            _contextoEjecucion.PUB = _pub;
             let _pubX = {};
             if (S.O.S.EVAL.esPerlin(_VAL.funcionDinamica))
                 _pubX.perlin = S.O.S.ruido(0.0, 1.0, _pub.mod); 
@@ -480,6 +517,14 @@ function _Calculadora(S) {
             // sea necesario calcular un valor dinámico de dicho objeto.
             // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
             _contexto[clave] = _contextoEjecucion;
+        }
+        
+        // ACTUALIZACIÓN DEL CONTEXTO
+        // El "modulador" y el ruido pueden haber cambiado desde la última evaluación
+        // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
+        _contexto[clave].PUB.mod = modulador;
+        if (ruidoVelocidad && !_contexto[clave].ruido) {  // Generador de ruido "perlin" interno de la variable
+            _contexto[clave].ruido = S.O.S.ruido(0.0, 1.0, ruidoVelocidad);
         }
         return _contexto[clave];
     };
@@ -591,6 +636,8 @@ function _Calculadora(S) {
             
     return _VAL;
 }
+
+
 
 
 export default Variable;

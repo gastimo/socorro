@@ -170,12 +170,14 @@ const Auxiliadora = (S, utilizaP5, reloj, contador) => {
          * ruido
          * Retorna una función generadora de ruido "perlin" (no devuelve el ruido en sí).
          * La función retornada puede, luego, ser usada sin argumentos para producir ruido.
+         * De manera opcional, se le puede indicar otra variación para cambiar la velocidad
+         * del ruido sin interrumpir su recorrido.
          */
         ruido: (min = 0.0, max = 1.0, variacion = 0.1) => {
             let desplazamiento = S.O.S.aleatorio(0, 100000);
-            let f = () => {
+            let f = (nuevaVariacion = variacion) => {
               let valorRuido = (S.O.S.P5.noise(desplazamiento) * (max - min) + min);
-              desplazamiento += variacion;
+              desplazamiento += nuevaVariacion;
               return valorRuido;
             };
             return f;
