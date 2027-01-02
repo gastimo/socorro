@@ -63,6 +63,7 @@ import Desglose from './desglose';
  *  - puestos     : cantidad de puestos o posiciones de partida (por defecto, hay un único puesto de inicio).
  *  - intensidad  : Valor escalar indicando la intensidad del desplazamiento (la dirección la indica la coreografía).
  *  - intervalo   : frecuencia (en fotogramas) para la introducción de un nuevo actor a la "Escena".
+ *                  Si es cero, o si no se lo indica, todos los actores son introducidos al mismo tiempo.
  *  - desvío      : Valor escalar indicando un ángulo de desvío respecto de la dirección indicada por la coreografía).
  *  - separación  : Valor escalar que especifica la distancia de cada puesto respecto del origen del "Reparto".
  * 
@@ -237,14 +238,14 @@ function Reparto(S, coreografia, cantidad, puestos, intensidad, intervalo, desv�
                     let _valor = _DES.val(CONFIG.Reparto[i]);
 
                     // En caso de tratarse del "intervalo", se verifica que siempre
-                    // tenga un valor. Un intervalor de cero significa que todos los 
+                    // tenga un valor. Un intervalo de cero significa que todos los 
                     // "Actores" se generarán al mismo tiempo.
                     if (CONFIG.Reparto[i] == CONFIG.RPT_INTERVALO) {
                         _RPT[CONFIG.RPT_INTERVALO] = _valor ?? 0;
                     }
                     // En caso de tratarse del vector de "desplazamiento", debe
                     // actualizarse primero para calcular sus coordenadas <x,y,z>
-                    if (CONFIG.Reparto[i] == CONFIG.RPT_DESPLAZAMIENTO) {
+                    else if (CONFIG.Reparto[i] == CONFIG.RPT_DESPLAZAMIENTO) {
                         _RPT[CONFIG.RPT_DESPLAZAMIENTO] = _valor ? _valor.val() : _RPT[CONFIG.RPT_DESPLAZAMIENTO];
                     }
                     else {
