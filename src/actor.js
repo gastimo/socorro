@@ -359,17 +359,11 @@ function Actor(S, origen, velocidad, estilo) {
         let _posY = _ACT.posicion.y ?? 0;
         let _posZ = _ACT.posicion.z ?? 0;
         
-        // Un "Actor" quieto no tiene dirección (su velocidad es cero o no fue definida).
-        // En ese caso, el "Subreparto" conserva la orientación del nivel superior.
-        let _angulo = _ACT.velocidad?.ang() ?? 0;
-        if (_posX >= 0 && _posY >= 0) 
-            _angulo = -(Math.sign(_angulo) * Math.PI / 2 * 3) - _angulo;  // Cuadrante: INFERIOR-DERECHO
-        else if (_posX >= 0 && _posY < 0) 
-            _angulo = -(Math.sign(_angulo) * Math.PI / 2 * 3) - _angulo;  // Cuadrante: SUPERIOR-DERECHO
-        else if (_posX < 0 && _posY >= 0) 
-            _angulo = (Math.sign(_angulo) * Math.PI / 2 * 3) - _angulo;   // Cuadrante: INFERIOR-IZQUIEDO
-        else if (_posX < 0 && _posY < 0) 
-            _angulo = (Math.sign(_angulo) * Math.PI / 2 * 3) - _angulo;   // Cuadrante: SUPERIOR-IZQUIERDO
+        // Dirección de la velocidad del "Actor", medida desde el eje X, como la espera el
+        // método "rotate" de p5js. El método "ang" la mide desde el eje Y, de ahí la resta.
+        // Un "Actor" quieto no tiene dirección (su velocidad es cero o no fue definida). En
+        // ese caso, el "Subreparto" conserva la orientación del nivel superior.
+        let _angulo = _ACT.velocidad?.mag() ? Math.PI / 2 - _ACT.velocidad.ang() : 0;
 
         // Se realizan las transformaciones de desplazamiento y rotación del lienzo para que
         // aplique, luego, en la representación de los "Actores" del "Subreparto".
