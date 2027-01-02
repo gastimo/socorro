@@ -164,6 +164,11 @@ escenificador.alRepresentar((S) => {
 
 ---
 
+# Pruebas de Escenas
+La carpeta `pruebas` contiene un conjunto de “Escenas” predefinidas que sirven para verificar si un cambio en el código del paquete alteró su comportamiento. Se ejecutan con `npm run pruebas` y se pueden ver en el navegador con `npm run pruebas:ver`. En [pruebas/README.md](pruebas/README.md) se describe cada una, con su captura, y se explica cómo añadir otras.
+
+---
+
 # Instalación del módulo como dependencia
 Para instalar el paquete se utiliza el comando `npm` dentro de la carpeta del proyecto, como se muestra a continuación:
 ```sh

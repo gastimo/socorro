@@ -4,8 +4,14 @@
   "description": "Siervos de la Obra del Socorro (S.O.S)",
   "main": "./dist/index.js",
   "scripts": {
-    "build": "node -e \"require('fs').cpSync('src', 'dist', {recursive: true})\""
+    "build": "node -e \"require('fs').cpSync('src', 'dist', {recursive: true})\"",
+    "pruebas": "node pruebas/pruebas.js",
+    "pruebas:actualizar": "node pruebas/pruebas.js --actualizar",
+    "pruebas:ver": "node pruebas/navegador/servidor.js"
   },
+  "files": [
+    "dist"
+  ],
   "keywords": [
     "sos",
     "socorro",

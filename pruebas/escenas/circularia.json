@@ -1,0 +1,95 @@
+{
+    "escalable"     : true,
+    "estilo"        : {"color" : "rgb(222, 233, 219)"},
+    "representador" : "circulo",
+    "REPARTO00" : {
+        "coreografia"     : "EXPELENTE",
+        "cantidad"        : 1,
+        "puestos"         : 1,
+        "intervalo"       : 2,
+        "intensidad"      : 0.2,
+        "desvio"          : {"valorDesde": 0.1, "valorHasta": 0.2, "modulador": 0.0012},
+        "separacion"      : {"valorDesde": 12,  "valorHasta": 32, "modulador": 0.009}, 
+        "duracionMaxima"  : 20000,
+        "recorridoMaximo" : 1500,
+        "rotacion"        : {"metodo": "ciclo", "valorDesde": 0, "valorHasta": 1, "modulador": 3600},
+        "desplazamiento"  : {"x": {"valorDesde": -0.5, "valorHasta": 0.5, "modulador": 0.002}, 
+                             "y": {"valorDesde": -0.5, "valorHasta": 0.5, "modulador": 0.0016}},
+        "estilo"          : {
+            "color"    : "rgb(0, 0, 0)",
+            "grandor"  : {"metodo": "perlin", "valorDesde": 41, "valorHasta": 61}
+        }
+    },
+    "REPARTO01" : {
+        "coreografia"     : "EXPELENTE",
+        "cantidad"        : 1,
+        "puestos"         : 1,
+        "intervalo"       : 0,
+        "intensidad"      : 0.15,
+        "desvio"          : {"valorDesde": 0.1, "valorHasta": 0.2, "modulador": 0.0012},
+        "separacion"      : {"valorDesde": 12,  "valorHasta": 32, "modulador": 0.009}, 
+        "duracionMaxima"  : 20000,
+        "recorridoMaximo" : 2000,
+        "rotacion"        : {"metodo": "contraciclo", "valorDesde": 0, "valorHasta": 1, "modulador": 2600},
+        "desplazamiento"  : {"x": {"valorDesde": -0.5, "valorHasta": 0.5, "modulador": 0.002}, 
+                             "y": {"valorDesde": -0.5, "valorHasta": 0.5, "modulador": 0.0016}},
+        "estilo"          : {
+            "color"    : "rgb(255, 255, 0)",
+            "grandor"  : {"metodo": "perlin", "valorDesde": 10, "valorHasta": 72}
+        },
+        "REPARTO02" : {
+            "coreografia"     : "EXPELENTE",
+            "cantidad"        : 3,
+            "puestos"         : 3,
+            "intervalo"       : 2,
+            "intensidad"      : 0.2,
+            "desvio"          : {"valorDesde": 0.1, "valorHasta": 0.2, "modulador": 0.0012},
+            "separacion"      : {"valorDesde": 12,  "valorHasta": 32, "modulador": 0.009}, 
+            "duracionMaxima"  : 20000,
+            "recorridoMaximo" : 1500,
+            "rotacion"        : {"metodo": "ciclo", "valorDesde": 0, "valorHasta": 1, "modulador": 3600},
+            "desplazamiento"  : {"x": {"valorDesde": -0.5, "valorHasta": 0.5, "modulador": 0.002}, 
+                                 "y": {"valorDesde": -0.5, "valorHasta": 0.5, "modulador": 0.0016}},
+            "estilo"          : {
+                "color"            : {"metodo": "ciclo", "valor": "flamingo"},
+                "color$alfa"       : {"metodo": "contraciclo", "valorDesde": 0.03, "valorHasta": 0.93},
+                "grandor"          : {"metodo": "perlin", "valorDesde": 41, "valorHasta": 61},
+                "color$trazo"      : {"metodo": "dist",   "valor": "esmeralda", "origenDesde": 0, "origenHasta": 900},
+                "grandor$trazo"    : {"metodo": "dist",   "valorDesde": 1, "valorHasta": 2, "origenDesde": 0, "origenHasta": 490}
+            },
+            "INFLUENCIADOR01" : {
+                "representador"   : "romboide",
+                "influencia"      : 6,
+                "intensidad"      : 0.3,
+                "desvio"          : {"valorDesde": 0.2, "valorHasta": 1.7, "modulador": 0.0012},
+                "separacion"      : {"valorDesde": -25,  "valorHasta": 25, "modulador": 0.001}, 
+                "recorridoMaximo" : 1100,
+                "rotacion"        : {"metodo": "perlin", "valorDesde": -1, "valorHasta": 0.0003},
+                "desplazamiento"  : {"x": {"valorDesde": -0.5, "valorHasta": 0.5, "modulador": 0.0012}, 
+                                     "y": {"valorDesde": 0.5, "valorHasta": -0.5, "modulador": 0.0011}},
+                "estilo"          : {
+                    "color"            : {"metodo": "lapso", "valor": "universal"},
+                    "grandor"          : {"metodo": "perlin", "valorDesde": 32, "valorHasta": 41}
+                }
+            },
+            "REPARTO03" : {
+                "representador"   : "circularia",
+                "coreografia"     : "CONCURRENTE",
+                "cantidad"        : 44,
+                "puestos"         : 44,
+                "intervalo"       : 4,
+                "intensidad"      : 0.11,
+                "desvio"          : {"valorDesde": 0.2, "valorHasta": 0.6, "modulador": 0.0052},
+                "separacion"      : {"valorDesde": -5,  "valorHasta": 5, "modulador": 0.001}, 
+                "duracionMaxima"  : 20000,
+                "recorridoMaximo" : 1800,
+                "rotacion"        : {"metodo": "ciclo", "valorDesde": 1, "valorHasta": 0},
+                "estilo"          : {
+                    "color"            : {"metodo": "lapso", "valor": "cadete"},
+                    "color$alfa"       : {"metodo": "ciclo", "valorDesde": 0.03, "valorHasta": 0.93},
+                    "grandor"          : {"metodo": "perlin", "valorDesde": 3, "valorHasta": 21}
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,68 @@
+{
+    "representador" : "estandar",
+    "escalable"     : true,
+    "estilo"        : {
+        "color"       : "rgb(240, 240, 235)",
+        "color$trazo" : 0 
+    },
+    "RPT_NIVEL_0" : {
+        "representador"   : "estandar",
+        "coreografia"     : "EXPELENTE",
+        "cantidad"        : 100,
+        "puestos"         : 100,
+        "intervalo"       : 2,
+        "intensidad"      : {"valorDesde": 1.3,   "valorHasta": 2.8,   "modulador": 0.06},
+        "desvio"          : {"valorDesde": 0.5, "valorHasta": 1.5, "modulador": 1.8},
+        "separacion"      : {"valorDesde": 50,  "valorHasta": 200, "modulador": 0.9},
+        "duracionMaxima"  : 20000,
+        "recorridoMaximo" : 1000,
+        "rotacion"        : {"metodo": "ciclo", "valorDesde": 0, "valorHasta": 3.1415, "modulador": 3000},
+        "desplazamiento"  : {"x": {"valorDesde": -1, "valorHasta": 1, "modulador": 0.0016}, 
+                             "y": {"valorDesde": -1, "valorHasta": 1, "modulador": 0.00144}},
+        "estilo"          : {
+            "color"            : {"metodo": "dist", "valor": "cadete", "origenDesde": 0, "origenHasta": 1700},
+            "color$alfa"       : {"metodo": "ciclo", "valorDesde": 0.03, "valorHasta": 0.41},
+            "color$trazo"      : {"metodo": "perlin", "valor": "flamingo", "modulador": 0.03},
+            "color$trazo$alfa" : {"metodo": "contraciclo", "valorDesde": 0.11, "valorHasta": 0.71},
+            "grandor"          : {"metodo": "perlin", "valorDesde": 31, "valorHasta": 121},
+            "grandor$trazo"    : 1
+        },
+        "SUBRPT_NIVEL_1" : {
+            "representador"   : "estandar",
+            "coreografia"     : "EXPELENTE",
+            "cantidad"        : 3,
+            "puestos"         : 3,
+            "intervalo"       : 80,
+            "intensidad"      : {"valorDesde": 0.5,   "valorHasta": 1,   "modulador": 0.06},
+            "desvio"          : {"valorDesde": 1.35, "valorHasta": 2.0, "modulador": 1.8},
+            "separacion"      : {"valorDesde": 50,  "valorHasta": 100, "modulador": 0.9},
+            "duracionMaxima"  : 4700,
+            "recorridoMaximo" : 1200,
+            "rotacion"        : {"metodo": "ciclo", "valorDesde": 0, "valorHasta": 3.1415, "modulador": 1800},
+            "desplazamiento"  : {"x": {"valorDesde": -0.5, "valorHasta": 0.5, "modulador": 0.00006}, 
+                                 "y": {"valorDesde": -0.5, "valorHasta": 0.5, "modulador": 0.00007}},
+            "estilo"          : {
+                "color"            : {"metodo": "dist", "valor": "lucinti", "origenDesde": 0, "origenHasta": 1700},
+                "grandor"          : {"metodo": "perlin", "valorDesde": 3, "valorHasta": 5}
+            },
+            "SUBRPT_NIVEL_2" : {
+                "representador"   : "estandar",
+                "coreografia"     : "EXPELENTE",
+                "cantidad"        : 1,
+                "puestos"         : 1,
+                "intervalo"       : 0,
+                "intensidad"      : {"valorDesde": 2.4,   "valorHasta": 3,   "modulador": 0.06},
+                "desvio"          : {"valorDesde": 0.02, "valorHasta": 0.3, "modulador": 1.8},
+                "separacion"      : 10,
+                "duracionMaxima"  : 16000,
+                "recorridoMaximo" : 2500,
+                "estilo"          : {
+                    "color"            : {"metodo": "dist", "valor": "universal", "origenDesde": 0, "origenHasta": 1700},
+                    "grandor"          : {"metodo": "perlin", "valorDesde": 15, "valorHasta": 45},
+                    "color$trazo"      : {"metodo": "contraciclo", "valor": "flamingo", "modulador": 3000},
+                    "grandor$trazo"    : 1
+                }
+            }     
+        }
+    }
+}
