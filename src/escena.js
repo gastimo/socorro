@@ -79,10 +79,10 @@ function Escena(S) {
      * (lo mismo podría realizarse mediante la invocación al método "def"). Por ejemplo,
      * las cuatro siguientes instrucciones hacen todas exactamente lo mismo:
      * 
-     *    defEstilo({color: 'rgb(255, 255, 255)', color$alfa: 127, grandor: 12, color$trazo: 100});
-     *    defEstilo(S.O.S.Estilo('rgb(255, 255, 255)', 127, 12, 100));
-     *    def({estilo: {color: 'rgb(255, 255, 255)', color$alfa: 127, grandor: 12, color$trazo: 100}});
-     *    def({estilo: S.O.S.Estilo('rgb(255, 255, 255)', 127, 12, 100)});
+     *    defEstilo({color: 'rgb(255, 255, 255)', color$alfa: 0.5, grandor: 12, color$trazo: 100});
+     *    defEstilo(S.O.S.Estilo('rgb(255, 255, 255)', 0.5, 12, 100));
+     *    def({estilo: {color: 'rgb(255, 255, 255)', color$alfa: 0.5, grandor: 12, color$trazo: 100}});
+     *    def({estilo: S.O.S.Estilo('rgb(255, 255, 255)', 0.5, 12, 100)});
      */
     _ESC.defEstilo = (estilo) => {
         const _definicion = {};

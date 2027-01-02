@@ -571,17 +571,16 @@ function Desglose(S, nombreDesglose) {
         // Objetos que deben ser evaluados antes de devolver su valor
         if (S.O.S.esUnaVariable(_valor) || S.O.S.esUnVariador(_valor) || S.O.S.esUnVectorVar(_valor))
           _valor = _valor.val();
-        
-        // En el caso de los colores, se busca la presencia del "atributo
-        // asociado" que eventualmente defina su opacidad 
-        if (S.O.S.esUnColor(_valor)) {
-          let _atrNombreExtra = atrNombre + CONFIG.ATR_VARIABLE_ALFA;
-          if (_valores.hasOwnProperty(_atrNombreExtra)) {
-            let _alfa = _VAL$evaluarDefinicion(_valores, _atrNombreExtra); // Busca la opacidad como atributo "vecino"
-            if (_alfa) {
-              _valor.setAlpha(_alfa * 255);
-            }
-          }
+      }
+      
+      // En el caso de los colores, se busca la presencia del "atributo
+      // asociado" que eventualmente defina su opacidad (entre 0 y 1)
+      let _atrNombreExtra = atrNombre + CONFIG.ATR_VARIABLE_ALFA;
+      if (_valor !== undefined && _valor !== null && _valores.hasOwnProperty(_atrNombreExtra)) {
+        let _alfa = _VAL$evaluarDefinicion(_valores, _atrNombreExtra); // Busca la opacidad como atributo "vecino"
+        if (_alfa !== undefined && _alfa !== null) {
+          _valor = S.O.S.P5.color(_valor);  // El color podría ser un texto o un número
+          _valor.setAlpha(_alfa * 255);
         }
       }
       return _valor;  // En cualquier otro caso, se retorna el valor obtenido, sin evaluación
