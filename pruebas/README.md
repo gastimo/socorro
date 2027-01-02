@@ -63,6 +63,7 @@ Las capturas son sólo una ayuda para reconocer cada “Escena”. En el navegad
 | **metaactores**<br><img src="capturas/metaactores.jpg" alt="Captura de metaactores" width="240"> | Actores definidos dentro de subrepartos, que deben aparecer en cada copia: el rojo en el segundo nivel, el verde en el tercero y el amarillo con un reparto propio. El violeta está suelto en la escena. |
 | **reparto-en-vivo**<br><img src="capturas/reparto-en-vivo.jpg" alt="Captura de reparto-en-vivo" width="240"> | Cambios sobre una escena en marcha. Los actores rojos pertenecen a un reparto que, en el cuadro 100, pasa a estar dentro de otro: deben continuar su camino. |
 | **velocidad-compartida**<br><img src="capturas/velocidad-compartida.jpg" alt="Captura de velocidad-compartida" width="240"> | Dos actores definidos con el mismo `Vector` de velocidad. En el cuadro 100 el `Vector` se modifica desde afuera y ambos cambian de rumbo. |
+| **ruido**<br><img src="capturas/ruido.jpg" alt="Captura de ruido" width="240"> | Valores distorsionados con ruido. El reparto celeste se desplaza según un `Vector` fijo con ruido y no debe alejarse de su lugar. El actor amarillo define `ruidoVelocidad` sin `ruidoEscala`, y el rojo define las dos. |
 | **marea**<br><img src="capturas/marea.jpg" alt="Captura de marea" width="240"> | *Shader* de pantalla completa con Three.js. No tiene actores para comparar, así que sólo se ve en el navegador. Copia de la escena de “enseres”. |
 
 # Cómo añadir una Escena

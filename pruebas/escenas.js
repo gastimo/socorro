@@ -26,5 +26,6 @@ export default [
     {nombre: 'metaactores',    archivo: 'metaactores.js',      ancho: 800,  alto: 600, cuadros: 400},
     {nombre: 'reparto-en-vivo',       archivo: 'reparto-en-vivo.js',       ancho: 800, alto: 600, cuadros: 300},
     {nombre: 'velocidad-compartida',  archivo: 'velocidad-compartida.js',  ancho: 800, alto: 600, cuadros: 200},
+    {nombre: 'ruido',          archivo: 'ruido.js',            ancho: 800,  alto: 600, cuadros: 400},
     {nombre: 'marea',          archivo: 'marea',               ancho: 800,  alto: 600, shader: true}
 ];
