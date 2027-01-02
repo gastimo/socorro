@@ -250,9 +250,9 @@ function Actor(S, origen, velocidad, estilo) {
             // alteran el cálculo de la posición del "Actor" actual.
             // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
             if (_ACT.origen === undefined) {
-                _ACT.origen = _DES.val(CONFIG.ACT_ORIGEN);
-                _ACT.posicion = S.O.S.Vector();
-                _ACT.posicion.copiar(_ACT.origen);
+                const _origen = _DES.val(CONFIG.ACT_ORIGEN);
+                _ACT.origen   = S.O.S.Vector(_origen?.x ?? 0, _origen?.y ?? 0, _origen?.z ?? 0);
+                _ACT.posicion = S.O.S.Vector(_ACT.origen);
             }
             if (_ACT.velocidad === undefined) {
                 _ACT.velocidad = _DES.val(CONFIG.ACT_VELOCIDAD);
