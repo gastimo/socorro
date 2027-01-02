@@ -282,10 +282,11 @@ function Escena(S) {
     
     /**
      * registrar
+     * REGISTRO DE ACTORES Y REPARTOS (cualquier otra entidad es ignorada).
      * Actualiza el registro interno de la "Escena" para incorporar al "Actor", 
-     * "Reparto" o "Metareparto" recibido como argumento. El registro almacena 
-     * automáticamente todas aquellas entidades que hayan sido añadidas a la 
-     * "Escena" (o algún "Reparto") a través del método "def" (del "Desglose"). 
+     * (o al "Metaactor") y al "Reparto" (o "Metareparto") recibido como argumento. 
+     * El registro almacena automáticamente todas aquellas entidades que hayan sido 
+     * añadidas a la "Escena" (o algún "Reparto") a través del método "def". 
      * Cualquier "Actor" o "Reparto" independiente no queda registrado.
      * Este registro es, luego, utilizado para la actualización automática de
      * los "Actores"/"Repartos" de la "Escena" y para su representación.
@@ -293,15 +294,27 @@ function Escena(S) {
     _ESC.registrar = (entidad) => {
         
         // ------------------------------------------------------------
-        //  REGISTRO DE ACTORES
+        //  REGISTRO DE ACTORES Y METAACTORES
         // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
         if (S.O.S.esUnActor(entidad)) {
             if (entidad.superior) {
                 let identificador = entidad.superior.identificador;
-                if (!_REG.actores.hasOwnProperty(identificador)) {
-                    _REG.actores[identificador] = [];
+                
+                // Los "Actores" definidos dentro de un "Metareparto" se marcan como
+                // "Metaactores" dado que no participan de la "Escena". En su lugar,
+                // se crea una réplica de ellos por cada "Subreparto".
+                if (_REGISTRO$esMetaentidad(entidad.superior.entidad)) {
+                    entidad.metaactor = true;
+                    if (!_REG.metaactores.hasOwnProperty(identificador))
+                        _REG.metaactores[identificador] = [];
+                    _REG.metaactores[identificador].push(entidad);
+                    _REGISTRO$convertirDependientes(entidad);
                 }
-                _REG.actores[identificador].push(entidad);
+                else {
+                    if (!_REG.actores.hasOwnProperty(identificador))
+                        _REG.actores[identificador] = [];
+                    _REG.actores[identificador].push(entidad);
+                }
             }
         }
 
@@ -316,11 +329,13 @@ function Escena(S) {
                 // algún otro "Reparto". Estos se marcan como "Metarepartos" dado que su
                 // instanciación tiene lugar, posteriormente, por cada "Actor" del "Reparto"
                 // superor. Luego, se registra el "Reparto" o el "Metareparto" en la "Escena".
-                if (S.O.S.esUnReparto(entidad.superior.entidad)) { 
+                // Lo mismo ocurre con los "Repartos" que dependen de un "Metaactor".
+                if (S.O.S.esUnReparto(entidad.superior.entidad) || _REGISTRO$esMetaentidad(entidad.superior.entidad)) { 
                     entidad.metareparto = true;
                    if (!_REG.metarepartos.hasOwnProperty(identificador))
                         _REG.metarepartos[identificador] = [];
                     _REG.metarepartos[identificador].push(entidad);
+                    _REGISTRO$convertirDependientes(entidad);
                 }
                 else {
                    if (!_REG.repartos.hasOwnProperty(identificador))
@@ -383,6 +398,24 @@ function Escena(S) {
         }
         else 
             return _REG.metarepartos;
+    };
+    
+    /**
+     * metaactores
+     * Retorna la lista de "Metaactores" registrados bajo el identificador recibido
+     * como argumento (puede ser el identificador de un "Metareparto" o de otro
+     * "Metaactor"). En caso de no encontrarlo, retorna "undefined".
+     * Si no se indica identificador, se devuelven todos los "Metaactores".
+     */
+    _ESC.metaactores = (identificador) => {
+        if (identificador) {
+            if (_REG.metaactores.hasOwnProperty(identificador))
+                return _REG.metaactores[identificador];
+            else
+                return undefined;
+        }
+        else 
+            return _REG.metaactores;
     };
     
     /**
@@ -873,6 +906,44 @@ function Escena(S) {
     }
     
     /**
+     * _REGISTRO$esMetaentidad
+     * Indica si la entidad recibida como argumento es una "Metaentidad", es decir,
+     * un "Metareparto" o un "Metaactor". Las "Metaentidades" funcionan sólo como la
+     * plantilla para crear los "Subrepartos" (y sus "Actores") que sí participan de 
+     * la "Escena".
+     */
+    function _REGISTRO$esMetaentidad(entidad) {
+        return entidad?.metareparto || entidad?.metaactor;
+    }
+
+    /**
+     * _REGISTRO$convertirDependientes
+     * Vuelve a registrar a los "Actores" y "Repartos" definidos dentro de una entidad
+     * que acaba de ser marcada como "Metaentidad", para que pasen a ser "Metaactores"
+     * y "Metarepartos". La conversión alcanza a todos los niveles.
+     * Los "Repartos" anidados no la necesitan: para ser "Metareparto" alcanza con que
+     * el superior sea un "Reparto", y eso se sabe al registrarlo. En cambio, un "Actor" 
+     * es "Metaactor" sólo si su "Reparto" es un "Metareparto", y eso puede saberse 
+     * después, porque las entidades se definen de adentro hacia afuera. Lo mismo 
+     * ocurre con un "Reparto" definido dentro de un "Actor".
+     * Quedan excluidos los "Actores" generados por el propio "Reparto", ya que no son
+     * parte de su definición (fueron añadidos como "Atributos Transientes").
+     */
+    function _REGISTRO$convertirDependientes(entidad) {
+        const _esDefinido = (dependiente) => dependiente[CONFIG.DES_ATRIBUTO] !== CONFIG.ATR_TRANSIENTE;
+        for (const _registro of [_REG.actores, _REG.repartos]) {
+            const _dependientes = _registro[entidad.identificador] ?? [];
+            if (_dependientes.some(_esDefinido)) {
+                _registro[entidad.identificador] = _dependientes.filter((dependiente) => !_esDefinido(dependiente));
+                if (_registro[entidad.identificador].length == 0) {
+                    delete _registro[entidad.identificador];
+                }
+                _dependientes.filter(_esDefinido).forEach((dependiente) => _ESC.registrar(dependiente));
+            }
+        }
+    }
+
+    /**
      * _REGISTRO$depurar
      * Functión interna que se encarga efectivamente del borrado real de los
      * registos (de "Actores" o "Repartos") que hayan sido finalizados durante
@@ -927,10 +998,11 @@ function Escena(S) {
         _ESC.representador   = undefined;
         _ESC.interpretarGLSL = undefined;
         
-        // Inicialización de los REGISTROS ("Actores", "Repartos" y "Metarepartos")
+        // Inicialización de los REGISTROS ("Actores", "Repartos", "Metarepartos" y "Metaactores")
         _REG.actores         = {};
         _REG.repartos        = {};
         _REG.metarepartos    = {};
+        _REG.metaactores     = {};
         _REG.influenciadores = {};
         
         _REG.actoresFinalizados = [];
@@ -948,6 +1020,7 @@ function Escena(S) {
     
     return _ESC$inicializar();
 }
+
 
 
 export default Escena;

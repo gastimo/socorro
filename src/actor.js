@@ -376,6 +376,41 @@ function Actor(S, origen, velocidad, estilo) {
     };
     
     /**
+     * replicar
+     * Crea un nuevo "Actor" utilizando el "Actor" actual (un "Metaactor") como 
+     * metadata. La réplica incluye a los "Actores" y "Repartos" que dependan de él, 
+     * es decir, a sus propios "Metaactores" y "Metarepartos".
+     */
+    _ACT.replicar = () => {
+        const _replica = Actor(S);
+        _replica.replicarDef(_DES);
+        
+        // Cada réplica necesita su propio vector, ya que la velocidad es alterada por la aceleración
+        const _velocidad = _DES.defval()[CONFIG.ACT_VELOCIDAD];
+        if (S.O.S.esUnVector(_velocidad)) {
+            _replica.defVelocidad(S.O.S.Vector(_velocidad));
+        }
+        
+        const _metaactores  = S.O.S.metaactores(_ACT.identificador)  ?? [];
+        const _metarepartos = S.O.S.metarepartos(_ACT.identificador) ?? [];
+        for (let i = 0; i < _metaactores.length; i++) {
+            if (!_metaactores[i].finalizado()) {
+                const _definicionActor = {};
+                _definicionActor[CONFIG.ATR_TRANSIENTE] = _metaactores[i].replicar();
+                _replica.def(_definicionActor);
+            }
+        }
+        for (let i = 0; i < _metarepartos.length; i++) {
+            if (!_metarepartos[i].finalizado()) {
+                const _definicionReparto = {};
+                _definicionReparto[CONFIG.ATR_TRANSIENTE] = _metarepartos[i].subreparto();
+                _replica.def(_definicionReparto);
+            }
+        }
+        return _replica;
+    };
+    
+    /**
      * finalizar
      * Marca al "Actor" corriente como finalizado
      */
@@ -504,6 +539,7 @@ function Actor(S, origen, velocidad, estilo) {
         _ACT.intensidad = undefined;
         _ACT.desvio     = undefined;
         _ACT.separacion = undefined;
+        _ACT.metaactor  = false;      // Definición de un "Actor" dentro de un "Metareparto"
         
         // INFLUENCIA - Propiedades de los "Puntos de Influencia" (del "Actor") y de la influencia (del "Influenciador")
         // -------------------------------------------------------------------------------------------------------------

@@ -316,12 +316,12 @@ function Reparto(S, coreografia, cantidad, puestos, intensidad, intervalo, desv√
                 // Se coreograf√≠a el movimiento del "Actor" en la "Escena"
                 _coreografia(_nuevoActor, _cantidad, _puestos);
                 
-                // Se incorpora el "Actor" al "Reparto". Al a√±adirlo bajo un
-                // "nombre de atributo de din√°mico", no se guarda internamente
+                // Se incorpora el "Actor" al "Reparto". Al a√±adirlo como un
+                // "Atributo Transiente", no se guarda internamente
                 // en el "Desglose" (y por lo tanto, tampoco se incluye en futuras 
                 // exportaciones), pero s√≠ se incorpora al "Reparto" general.
                 const _definicionActor = {};
-                _definicionActor[CONFIG.ATR_NOMBRE_DINAMICO] = _nuevoActor;
+                _definicionActor[CONFIG.ATR_TRANSIENTE] = _nuevoActor;
                 _DES.def(_definicionActor);
                 
                 // Si existen "Subrepartos", se crean nuevas instancias colocando
@@ -386,6 +386,8 @@ function Reparto(S, coreografia, cantidad, puestos, intensidad, intervalo, desv√
      * Crea un nuevo "Reparto" como una copia del "Reparto" actual.
      * En otras palabras, crea un instancia del "Subreparto" utilizando
      * el "Reparto" actual como metadata.
+     * De la misma forma, por cada uno de los "Metaactores" que pertenezcan
+     * al "Reparto" actual, se crea una r√©plica dentro del nuevo "Subreparto".
      */
     _RPT.subreparto = () => {
         const _sr = Reparto(S);
@@ -393,6 +395,14 @@ function Reparto(S, coreografia, cantidad, puestos, intensidad, intervalo, desv√
         _sr.metadef = _RPT;
         if (_RPT.hasOwnProperty(CONFIG.COR_INFLUENCIADOR)) {
             _sr[CONFIG.COR_INFLUENCIADOR] = _RPT[CONFIG.COR_INFLUENCIADOR];
+        }
+        const _metaactores = S.O.S.metaactores(_RPT.identificador) ?? [];
+        for (let i = 0; i < _metaactores.length; i++) {
+            if (!_metaactores[i].finalizado()) {
+                const _definicionActor = {};
+                _definicionActor[CONFIG.ATR_TRANSIENTE] = _metaactores[i].replicar();
+                _sr.def(_definicionActor);
+            }
         }
         return _sr;
     };
@@ -484,7 +494,7 @@ function Reparto(S, coreografia, cantidad, puestos, intensidad, intervalo, desv√
             for (let i = 0; i < _subrepartos.length; i++) {
                 let _subreparto = _subrepartos[i].subreparto();
                 const _definicionActor = {};
-                _definicionActor[CONFIG.ATR_NOMBRE_DINAMICO] = _subreparto;
+                _definicionActor[CONFIG.ATR_TRANSIENTE] = _subreparto;
                 actor.def(_definicionActor);
             }
         }

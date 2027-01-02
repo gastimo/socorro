@@ -63,7 +63,7 @@ const Config = (() => {
         ATR_SEPARADOR           : "$",
         ATR_VARIABLE_ALFA       : "$alfa",           // Sufijo para cálculo dinámico (ej. 'color$alfa')
         ATR_VARIABLE_TRAZO      : "$trazo",          // Sufijo para cálculo dinámico (ej. 'color$trazo')
-        ATR_NOMBRE_DINAMICO     : "$claveDinamica$", // Clave para nombres de atributos dinámicos (no se almacenan)
+        ATR_TRANSIENTE          : "$claveTransiente$", // Clave para los atributos transientes (no se almacenan)
         ATR_ARRAY_CLAVE_AUX     : '$claveAuxiliar$', // Clave interna usada durante la conversión a texto de un "Desglose"
 
         // Nombres de los atributos de la entidad "Variable"

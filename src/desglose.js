@@ -364,12 +364,30 @@ function Desglose(S, nombreDesglose) {
      * 
      *   esc.val('actor', 'origen')  =>  Retorna un objeto "Vector" con las coordenadas del punto origen
      *   esc.val('actor', 'estilo')  =>  Retorna un objeto "Estilo" con los atributos de su representación visual 
-     *  
+     * 
+     * ATRIBUTOS TRANSIENTES
+     * Un "Atributo Transiente" permite incorporar una entidad a la "Escena" sin guardarla en el "Desglose".
+     * Se utiliza para las entidades que no son parte de la definición, sino que son generadas por el propio
+     * módulo durante la representación. Se los define bajo la clave reservada CONFIG.ATR_TRANSIENTE, en las 
+     * siguientes situaciones:
+     *  - Los "Actores" que genera un "Reparto" a medida que los introduce en la "Escena".
+     *  - Los "Subrepartos" que se crean por cada uno de esos "Actores", a partir de los "Metarepartos".
+     *  - Las réplicas de los "Metaactores" que se incluyen en cada "Subreparto", junto con las de los 
+     *    "Actores" y "Repartos" que dependan de ellos.
+     * 
+     * A estas entidades se las vincula con su "Desglose" superior y se las inscribe en el registro de la 
+     * "Escena" (ver "_DEF$metadefinicion"), para que sean actualizadas y representadas como las demás. Al
+     * no guardarlas en el "Desglose":
+     *  - Se exporta sólo la definición y no las entidades que existían en ese instante.
+     *  - No se reemplazan unas a otras, aunque todas se añadan bajo la misma clave.
+     *  - El "Desglose" no acumula entidades que ya salieron de la "Escena".
+     * La clave queda anotada en la entidad como nombre de su atributo, lo que permite distinguir a las 
+     * entidades generadas de las definidas (ver "_REGISTRO$convertirDependientes" en la "Escena").
      */
     function _DEF$atributos(desglose, subatributos, arreglo) {
         for (const [atrNombre, atrValor] of Object.entries(subatributos)) {
-            let _esAtributoDinamico = (atrNombre == CONFIG.ATR_NOMBRE_DINAMICO);
-            let _atrNombreReal = _esAtributoDinamico ? atrNombre : _DES.alias(atrNombre);
+            let _esAtributoTransiente = (atrNombre == CONFIG.ATR_TRANSIENTE);
+            let _atrNombreReal = _esAtributoTransiente ? atrNombre : _DES.alias(atrNombre);
             
             // ------------------------------------------------------
             // DEFINCIÓN DE VALORES DESGLOSADOS (NO VALORES SIMPLES)
@@ -381,7 +399,7 @@ function Desglose(S, nombreDesglose) {
               let _entidadSocorrista = S.O.S.entidad(atrValor);
               if (_entidadSocorrista !== undefined) {
                   let _entidad = _entidadSocorrista().def(atrValor); // Se crea la "Entidad del Socorro" y se define su "Desglose"
-                  if (!_esAtributoDinamico)  // Se guarda en el desglose sólo si no es una entidad dinámica (ej. "Actor de Reparto") 
+                  if (!_esAtributoTransiente)  // Se guarda en el desglose sólo si no es un atributo transiente (ej. "Actor de Reparto") 
                       desglose[_atrNombreReal] = _entidad;
                   _DEF$metadefinicion(_entidad, _DES, desglose, _atrNombreReal, arreglo);
                   continue;
@@ -390,7 +408,7 @@ function Desglose(S, nombreDesglose) {
                        S.O.S.esUnVariador(atrValor) || S.O.S.esUnEstilo(atrValor)    || S.O.S.esUnActor(atrValor) || 
                        S.O.S.esUnReparto(atrValor)) {
                   let _entidad = atrValor;   // La "Entidad del Socorro" vino ya creada en la definición desglosada
-                  if (!_esAtributoDinamico)  // Se guarda en el desglose sólo si no es una entidad dinámica (ej. "Actor de Reparto")
+                  if (!_esAtributoTransiente)  // Se guarda en el desglose sólo si no es un atributo transiente (ej. "Actor de Reparto")
                     desglose[_atrNombreReal] = _entidad; 
                   _DEF$metadefinicion(_entidad, _DES, desglose, _atrNombreReal, arreglo);
                   continue;
@@ -417,7 +435,7 @@ function Desglose(S, nombreDesglose) {
             // DEFINICIÓN DE VALORES SIMPLES (ÚLTIMO NIVEL DEL DESGLOSE)
             // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
             else {
-                if (!_esAtributoDinamico) // Se guarda en el desglose sólo si no es una entidad dinámica (ej. "Actor de Reparto")
+                if (!_esAtributoTransiente) // Se guarda en el desglose sólo si no es un atributo transiente (ej. "Actor de Reparto")
                     desglose[_atrNombreReal] = atrValor;
             }
         }
@@ -425,17 +443,19 @@ function Desglose(S, nombreDesglose) {
     
     /**
      * _DEF$metadefinicion
-     * Función de uso interno que permite definir, en el "Desglose" actual, la información de tipo
-     * complementaria que lo vincula con un "Desglose" superior. Estos datos se rellenan cuando
+     * Función de uso interno que permite definir, en el "Desglose" de la entidad recibida como primer
+     * argumento, la información de tipo complementaria que lo vincula con el "Desglose" superior (es
+     * decir, aquel donde la entidad está siendo definida). Estos datos se rellenan cuando
      * una "Entidad del Socorro" es utilizada como valor de un atributo en la definición desglosada
      * de otra entidad. Por ejemplo, cuando a través del método "def" se define un "Actor" como
      * atributo de la "Escena" o como parte de un "Reparto". Lo mismo ocurre cuando se define 
      * a un "Reparto" como atributo de la "Escena" o de otro "Reparto".
-     * Este método se encarga de completar la siguiente información: 
-     *  - El objeto "Desglose" de nivel superior dentro del cual este "Desglose" está definido.
-     *  - La entrada dentro de la definición desglosada de nivel superior donde este "Desglose" está definido.
-     *  - El nombre del atributo del "Desglose" superior bajo el cual este "Desglose" está definido.
-     *  - En caso de formar parte de un arreglo en el "Desglose" superior, el nombre dicho arreglo.
+     * Este método se encarga de completar la siguiente información en el "Desglose" de la entidad: 
+     *  - El objeto "Desglose" de nivel superior dentro del cual la entidad está definida.
+     *  - La entrada dentro de la definición desglosada de nivel superior donde la entidad está definida.
+     *  - El nombre del atributo del "Desglose" superior bajo el cual la entidad está definida.
+     *  - En caso de formar parte de un arreglo en el "Desglose" superior, el nombre de dicho arreglo.
+     * Por último, inscribe a la entidad en el registro interno de la "Escena".
      */
     function _DEF$metadefinicion(entidad, desgloseSuperior, entradaDesglose, nombreAtributo, nombreArreglo) {
         let _definicionDesglosada = S.O.S.desglose(entidad);
@@ -447,7 +467,11 @@ function Desglose(S, nombreDesglose) {
             _definicionDesglosada[CONFIG.DES_AGRUPACION] = nombreArreglo;
             _definicionDesglosada[CONFIG.DES_ATRIBUTO]   = nombreAtributo;
             
-            // Finalmente, se inscribe la entidad recibida como argumento en el registro interno de la "Escena"
+            // Finalmente, se inscribe la entidad recibida como argumento en el registro 
+            // interno de la "Escena". Es importante tener en cuenta que, aunque la función
+            // registrar se invoca para todas las entidades desglosadas, la "Escena" sólo
+            // lleva un registro interno de los "Actores" y de los "Repartos", ya sea que
+            // hayan sido definidos en el "Desglose" o generados en ejecución (transientes).
             S.O.S.registrar(entidad);
         }
     }
@@ -655,6 +679,7 @@ function Desglose(S, nombreDesglose) {
         
     return _DES;
 }
+
 
 
 export default Desglose;
