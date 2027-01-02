@@ -296,10 +296,11 @@ function Variable(S, ...parametros) {
         // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
         let _ruido = _ruidoVelocidad ? _contextoEjecucion.ruido(_ruidoVelocidad) : 0;
         if (!S.O.S.esUnColor(_v) && _ruido) {
+            let _distorsion = _ruido * (_DES.val('ruidoEscala') ?? 1);
             if (S.O.S.esUnVector(_v))
-                _v.sumar(_ruido * _DES.val('ruidoEscala') ?? 1);
+                _v = S.O.S.Vector(_v).sumar(_distorsion);  // Se suma sobre una copia para no alterar la definición
             else 
-                _v += _ruido * _DES.val('ruidoEscala') ?? 1;
+                _v += _distorsion;
         }
         return _v;
     };
