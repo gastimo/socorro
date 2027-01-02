@@ -305,7 +305,7 @@ function VectorVar(S, a, b, c) {
     _VEV.copiar = (v) => {
         if (v) {
             if (S.O.S.esUnVectorVar(v))
-                _DES.def(v.defincion());
+                _DES.def(v.definicion());
             else
                 _VEV$inicializar(v?.x, v?.y, v?.z);
         }
@@ -319,7 +319,7 @@ function VectorVar(S, a, b, c) {
      * "VectorVar" en otro "VectorVar".
      */
     _VEV.definicion = () => {
-        return _DES.val();  
+        return _DES.defval();  
     };
     
     /**

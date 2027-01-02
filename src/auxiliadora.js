@@ -163,7 +163,7 @@ const Auxiliadora = (S, utilizaP5, reloj, contador) => {
          * el inicio de la ejecución ("frameCount").
          */
         cuadros: () => {
-            return utilizaP5 ? S.O.S.P5.frameCount : contador.cuadros();
+            return utilizaP5 ? S.O.S.P5.frameCount : contador.cuadros;
         },
         
         /**
@@ -411,7 +411,7 @@ const Auxiliadora = (S, utilizaP5, reloj, contador) => {
         },
         
         Transicionador: (valorIni, valorFin, cuadrosDuracion, cuadrosRetardo) => {
-            return TransicionadorInterno(S, valorIni, valorFin, cuadrosDuracion, cuadrosRetardo, cuadros);
+            return TransicionadorInterno(S, valorIni, valorFin, cuadrosDuracion, cuadrosRetardo, _AUX.cuadros);
         }
     
     };
