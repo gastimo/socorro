@@ -236,8 +236,9 @@ const Auxiliadora = (S, utilizaP5, reloj, contador) => {
               }
               // --------------------------------------
               // Se verifica si es un "CORIFEO"
+              // (lo que lo distingue de un "Reparto" es su "influencia")
               // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
-              else if (_cumplimentaDef(objeto, CONFIG.Corifeo)) {
+              else if (objeto.hasOwnProperty(CONFIG.RPT_INFLUENCIA) && _cumplimentaDef(objeto, CONFIG.Corifeo)) {
                   return S.O.S.Corifeo;
               }                
               // --------------------------------------

@@ -40,7 +40,7 @@ function Corifeo(S, coreografia, intensidad, influencia, desvío, separacion) {
     // Definición inicial de la "influencia" del "Corifeo"
     // (este valor es recalculado en cada iteración del ciclo)
     let _definicion = {};
-    _definicion[CONFIG.RPT_INFLUENCIA] = influencia;
+    _definicion[CONFIG.RPT_INFLUENCIA] = influencia ?? 0;
     _COR.def(_definicion);
 
     // Se marca al "Reparto" (ahora "Corifeo") como la entidad generadora del "Influenciador"
