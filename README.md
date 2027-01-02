@@ -26,6 +26,8 @@ const e = S.O.S.crearEscena();
 
 Esta invocación crea una escena (en la forma de un `<canvas>` HTML) directamente dentro de la etiqueta `<body>` de la página web. Al no indicar ningún argumento en la invocación de la función `crearEscena`, el tamaño del `<canvas>` creado se ajusta automáticamente a las dimensiones del *viewport* del navegador de forma *responsive*.
 
+> **Nota**: `crearEscena` utiliza **Three.js** y está pensada para mostrar *shaders*. Para trabajar con “Actores” y “Repartos” se necesita **p5js**, es decir, `crearEscenaP5` o `importarEscena`. Ver [Escenas con Three.js y con p5js](#escenas-con-threejs-y-con-p5js).
+
 # Incrustación de Escenas en la Página Web
 
 Para crear escenas dentro de otros contenedores HTML de la página (por ejemplo, en un `<div>`), se debe pasar el elemento del DOM (*Document Object Model*) como primer argumento de la función. Si no se especifica ningún otro argumento, la escena (el `<canvas>`) adoptará el mismo tamaño que dicho elemento HTML y, además, se ajustará automáticamente cada vez que éste modifique su tamaño y/o posición.  
@@ -95,8 +97,11 @@ escenificador.alComenzar((S) => {
 
 escenificador.alRepresentar((S) => {
 	// Acá va el código a ejecutar por cada iteración del ciclo de ejecución
+	S.O.S.representar();   // Dibuja la escena
 });
 ```
+
+> **Nota**: No es obligatorio definir las tres funciones. En particular, si no se define `alRepresentar`, la “Escena” se dibuja automáticamente. En cambio, si se la define, es necesario invocar a `S.O.S.representar()` dentro de ella para que la “Escena” (el *shader* o los “Actores”) se siga dibujando.
 
 Las funciones o actos de la escena que define el objeto “Escenificador” reciben un único argumento (llamado “S”). A través de este objeto JavaScript, se pone a disposición de la “Escena” un siervo designado por la “Obra” como su socorrista exclusivo para atenderla (el objeto `S.O.S`). Mediante este objeto de auxilio es posible acceder a las funciones del paquete para configurar y crear la gráfica de la “Escena”.
 
@@ -111,6 +116,69 @@ escenificador.finalizar();
 ```
 
 El *canvas* se retira de la página de inmediato, ningún acto de la “Escena” vuelve a ejecutarse y se liberan los recursos gráficos que utilizaba. Las demás escenas de la “Obra” continúan normalmente. El método puede invocarse en cualquier momento, incluso mientras la “Escena” se está cargando o desde sus propios actos. Una “Escena” finalizada no se puede reanudar, pero es posible crear otra en el mismo contenedor.
+
+# Escenas con Three.js y con p5js
+
+El socorrista `S.O.S` ofrece tres funciones para crear “Escenas”. Las tres retornan un “Escenificador” y admiten los mismos argumentos para el contenedor, las proporciones y las dimensiones. Lo que cambia es la librería que utilizan y, por lo tanto, lo que se puede mostrar en ellas.
+
+| Función | Librería | Para qué sirve |
+| --- | --- | --- |
+| `crearEscena(contenedor, guardarProporciones, ancho, alto)` | **Three.js** | Mostrar un *shader* que ocupa toda la “Escena”. No admite “Actores” ni “Repartos”. |
+| `crearEscenaP5(contenedor, guardarProporciones, ancho, alto)` | **p5js** | Crear una “Escena” con “Actores” y “Repartos”, o dibujar con las funciones de p5js. |
+| `importarEscena(archivoJSON, contenedor, guardarProporciones, ancho, alto)` | **p5js** | Crear una “Escena” a partir de su definición en un archivo JSON. |
+
+### Escenas con Actores y Repartos
+
+Los “Actores” y los “Repartos” se definen con el método `def` del socorrista dedicado a la “Escena”, habitualmente en la función `alComenzar`. La “Escena” se ocupa de moverlos y de dibujarlos en cada iteración. Las coordenadas se miden en píxeles desde el centro de la “Escena”.
+
+```jsx
+const escenificador = S.O.S.crearEscenaP5(contenedor);
+
+escenificador.alComenzar((S) => {
+	S.O.S.def({
+		estilo : {color: '#12303a'},                            // Color de fondo de la escena
+		astro  : S.O.S.Actor({x: 0, y: 0}, {x: 0.5, y: 0})      // Actor: origen y velocidad
+			.defEstilo({color: '#ffcc00', grandor: 40}),
+		ronda  : S.O.S.Reparto('EXPELENTE', 60, 12, 2, 5)       // Reparto: coreografía, cantidad, puestos, 
+			.defMaxRecorrido(400)                               // intensidad e intervalo
+			.defEstilo({color: 'orange', grandor: 12})
+	});
+});
+```
+
+Para dibujar algo más, además de los “Actores”, se utiliza la función `alRepresentar`:
+
+```jsx
+escenificador.alRepresentar((S) => {
+	S.O.S.representar();                // Dibuja a los actores de la escena
+	S.O.S.P5.circle(0, 0, 10);          // "S.O.S.P5" da acceso a las funciones de p5js
+});
+```
+
+### Exportación e Importación
+
+El método `exportar` del socorrista dedicado retorna un texto, en formato JSON, con la definición completa de la “Escena”: 
+
+```jsx
+escenificador.alComenzar((S) => {
+	S.O.S.def({ /* ... */ });
+	const definicion = S.O.S.exportar();
+});
+```
+
+Si ese texto se guarda en un archivo, la función `importarEscena` permite volver a crear la “Escena” en cualquier página. Su primer argumento es la dirección (URL) del archivo. Los restantes son los mismos de `crearEscena`.
+
+```jsx
+const escenificador = S.O.S.importarEscena('escenas/ronda.json', contenedor);
+```
+
+Si el archivo incluye los atributos `ancho`, `alto` o `guardarProporciones`, éstos prevalecen sobre los argumentos de la función. La definición importada está disponible cuando se ejecuta `alComenzar`, de modo que es posible modificarla o ampliarla antes de que la “Escena” comience:
+
+```jsx
+escenificador.alComenzar((S) => {
+	S.O.S.def({estilo: {color: '#000000'}});   // Cambia el color de fondo importado
+});
+```
 
 
 # Los Socorristas
@@ -143,7 +211,9 @@ Por ejemplo, si se desea utilizar *shaders* para la construcción de la escena, 
 escenificador.alCargar((S) => {
 	let vertexShader = S.O.S.cargarShader('arhivo-vertexshader.vert');
 	let fragmentShader = S.O.S.cargarShader('archivo-fragmentshader.frag');
-}
+	S.O.S.vertexShader(vertexShader);
+	S.O.S.fragmentShader(fragmentShader);
+});
 ```
 
 De la misma forma, si se quisiera definir los valores de los parámetros *uniform* del *shader*, se debe colocar el código dentro de la función que se define mediante el método `alComenzar` del “Escenificador” (en caso que los valores sólo se establezcan una vez al inicio) o `alRepresentar` (en caso de necesitar actualizar los valores en cada iteración del ciclo).
@@ -153,11 +223,12 @@ escenificador.alComenzar((S) => {
    S.O.S.uniformTiempo("u_time");           // Define el nombre del uniform para "tiempo" (no su valor)
    S.O.S.uniformResolucion("u_resolution"); // Define el nombre del uniform para "resolución" (no su valor)
    S.O.S.uniformMouse("u_mouse");           // Define el nombre del uniform para "mouse" (no su valor)
-}
+});
 escenificador.alRepresentar((S) => {
    S.O.S.uniform("u_nombre_var1", valor1);  // Define el valor para el uniform "u_nombre_var1"
    S.O.S.uniform("u_nombre_var2", valor2);  // Define el valor para el uniform "u_nombre_var2"
-}
+   S.O.S.representar();                     // Dibuja la escena con los nuevos valores
+});
 ```
 
 > **Nota**: El paquete del "socorro" actualiza automáticamente los valores de las variables *uniform* para el "tiempo", la "resolución" y al "posición del mouse". Sólo es necesario definir el nombre con el cual se los accederá desde el *shader*.
