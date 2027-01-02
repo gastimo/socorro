@@ -26,6 +26,18 @@ import Reparto from './reparto';
  * Por otro lado, al haber un único "Actor" ("Influenciador"), el valor del 
  * argumento "intervalo" del "Reparto" no es utilizado en absoluto, ya que el
  * "Influenciador" es creado la primera vez que el "Corifeo" es actualizado.
+ * 
+ * EL SÉQUITO DEL CORIFEO
+ * Un "Corifeo" puede contener "Repartos". Como cualquier "Subreparto", tienen por cabeza 
+ * al "Actor" del "Reparto" superior, que en este caso es el "Influenciador", y se desplazan 
+ * con él. Son su séquito: lo acompañan, pero la influencia la ejerce únicamente él, y sólo
+ * sobre los "Repartos" que están a su mismo nivel (su séquito no la recibe). Si dentro del 
+ * séquito hay otro "Corifeo", éste influye sobre los "Repartos" que acompañan al mismo 
+ * "Influenciador" que él. Las influencias de ambos son independientes.
+ * 
+ * NOTA: no se debe definir un "Actor" directamente dentro de un "Corifeo". Ocuparía el 
+ * único lugar disponible (cantidad=1), de modo que el "Influenciador" no sería creado y el 
+ * "Corifeo" no ejercería ninguna influencia.
  */
 function Corifeo(S, coreografia, intensidad, influencia, desvío, separacion) {
     const _COR = Reparto(S, coreografia, 
