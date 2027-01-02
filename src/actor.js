@@ -359,7 +359,9 @@ function Actor(S, origen, velocidad, estilo) {
         let _posY = _ACT.posicion.y ?? 0;
         let _posZ = _ACT.posicion.z ?? 0;
         
-        let _angulo = _ACT.velocidad.ang();
+        // Un "Actor" quieto no tiene dirección (su velocidad es cero o no fue definida).
+        // En ese caso, el "Subreparto" conserva la orientación del nivel superior.
+        let _angulo = _ACT.velocidad?.ang() ?? 0;
         if (_posX >= 0 && _posY >= 0) 
             _angulo = -(Math.sign(_angulo) * Math.PI / 2 * 3) - _angulo;  // Cuadrante: INFERIOR-DERECHO
         else if (_posX >= 0 && _posY < 0) 
